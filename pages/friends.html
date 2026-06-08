@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SUOMSIANG — เพิ่มเพื่อน</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+<style>
+:root {
+  --bg:#0f0f1a; --bg2:#161625; --bg3:#1e1e30; --bg4:#252540;
+  --accent:#6C63FF; --accent2:#3DD6F5; --text:#f0f0ff;
+  --text2:#aaa; --muted:#555; --border:#2a2a3d;
+  --danger:#E24B4A; --success:#4CAF50;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:var(--bg); color:var(--text); font-family:'Segoe UI',Tahoma,sans-serif; min-height:100vh; }
+
+.top-bar {
+  background:var(--bg2); border-bottom:1px solid var(--border);
+  padding:14px 20px; display:flex; align-items:center; gap:12px;
+}
+.top-bar h1 { font-size:16px; font-weight:700; flex:1; }
+.back-btn { background:var(--bg3); border:1px solid var(--border); border-radius:8px; color:var(--text2); padding:6px 14px; cursor:pointer; font-size:12px; }
+
+.container { max-width:480px; margin:0 auto; padding:20px 16px; }
+
+/* Tabs */
+.tabs { display:flex; background:var(--bg2); border-radius:12px; padding:4px; margin-bottom:20px; gap:4px; border:1px solid var(--border); }
+.tab { flex:1; padding:10px; border:none; border-radius:9px; background:transparent; color:var(--text2); font-size:13px; font-weight:600; cursor:pointer; transition:all 0.2s; }
+.tab.active { background:var(--accent); color:#fff; }
+
+.section { display:none; }
+.section.active { display:block; }
+
+/* My Profile / QR */
+.profile-card {
+  background:var(--bg2); border:1px solid var(--border); border-radius:16px;
+  padding:24px; text-align:center; margin-bottom:16px;
+}
+.profile-avatar {
+  width:72px; height:72px; border-radius:50%;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  display:flex; align-items:center; justify-content:center;
+  font-size:28px; font-weight:700; margin:0 auto 12px;
+}
+.profile-name { font-size:18px; font-weight:700; margin-bottom:4px; }
+.profile-username { font-size:14px; color:var(--accent2); margin-bottom:16px; }
+
+/* QR Code */
+.qr-wrap {
+  background:#fff; border-radius:12px; padding:16px;
+  display:inline-block; margin-bottom:16px;
+}
+#qrCanvas { display:block; }
+
+.share-link {
+  background:var(--bg3); border:1px solid var(--border); border-radius:10px;
+  padding:10px 14px; font-size:12px; color:var(--accent2);
+  word-break:break-all; margin-bottom:10px; text-align:left;
+}
+.copy-btn {
+  width:100%; padding:11px; border-radius:10px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  border:none; color:#fff; font-size:14px; font-weight:600; cursor:pointer;
+}
+
+/* Username edit */
+.username-edit {
+  display:flex; gap:8px; margin-bottom:16px;
+}
+.username-input {
+  flex:1; background:var(--bg3); border:1px solid var(--border);
+  border-radius:10px; color:var(--text); font-size:14px; padding:10px 14px; outline:none;
+}
+.username-input:focus { border-color:var(--accent); }
+.save-btn {
+  padding:10px 16px; border-radius:10px; background:var(--accent);
+  border:none; color:#fff; font-size:13px; font-weight:600; cursor:pointer;
+}
+
+/* Search */
+.search-wrap { position:relative; margin-bottom:16px; }
+.search-icon { position:absolute; left:12px; top:50%; transform:translateY(-50%); color:var(--muted); font-size:18px; }
+.search-input {
+  width:100%; background:var(--bg3); border:1px solid var(--border);
+  border-radius:12px; color:var(--text); font-size:14px;
+  padding:12px 14px 12px 40px; outline:none;
+}
+.search-input:focus { border-color:var(--accent); }
+
+/* Result */
+.result-card {
+  background:var(--bg2); border:1px solid var(--border); border-radius:12px;
+  padding:14px; display:flex; align-items:center; gap:12px; margin-bottom:10px;
+}
+.result-avatar {
+  width:44px; height:44px; border-radius:50%;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  display:flex; align-items:center; justify-content:center;
+  font-size:18px; font-weight:700; flex-shrink:0;
+}
+.result-info { flex:1; }
+.result-name { font-size:14px; font-weight:600; }
+.result-username { font-size:12px; color:var(--accent2); }
+.result-email { font-size:12px; color:var(--muted); }
+.add-btn {
+  padding:8px 16px; border-radius:8px; background:var(--accent);
+  border:none; color:#fff; font-size:13px; font-weight:600; cursor:pointer;
+  transition:opacity 0.2s;
+}
+.add-btn:hover { opacity:0.85; }
+.add-btn.added { background:var(--success); }
+.add-btn:disabled { opacity:0.5; cursor:not-allowed; }
+
+/* Scan QR */
+.scan-area {
+  background:var(--bg2); border:2px dashed var(--border); border-radius:16px;
+  padding:32px; text-align:center; margin-bottom:16px; cursor:pointer;
+  transition:border-color 0.2s;
+}
+.scan-area:hover { border-color:var(--accent); }
+.scan-icon { font-size:48px; margin-bottom:12px; }
+.scan-text { font-size:14px; color:var(--text2); }
+.scan-sub { font-size:12px; color:var(--muted); margin-top:4px; }
+
+#scanVideo { width:100%; border-radius:12px; display:none; }
+#scanCanvas { display:none; }
+
+.msg-box {
+  padding:12px 14px; border-radius:10px; font-size:13px;
+  margin-bottom:12px; display:none;
+}
+.msg-success { background:rgba(76,175,80,0.15); border:1px solid rgba(76,175,80,0.3); color:#4CAF50; display:block; }
+.msg-error { background:rgba(226,75,74,0.15); border:1px solid rgba(226,75,74,0.3); color:#E24B4A; display:block; }
+
+.spinner { display:inline-block; width:16px; height:16px; border:2px solid rgba(255,255,255,0.3); border-top-color:#fff; border-radius:50%; animation:spin 0.7s linear infinite; vertical-align:middle; margin-right:6px; }
+@keyframes spin { to { transform:rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <span style="font-size:20px;">💬</span>
+  <h1>เพิ่มเพื่อน</h1>
+  <button class="back-btn" id="backBtn">← กลับ</button>
+</div>
+
+<div class="container">
+  <div class="tabs">
+    <button class="tab active" data-tab="myqr">📱 QR ของฉัน</button>
+    <button class="tab" data-tab="search">🔍 ค้นหา</button>
+    <button class="tab" data-tab="scan">📷 สแกน QR</button>
+  </div>
+
+  <!-- ===== QR CODE ของตัวเอง ===== -->
+  <div class="section active" id="tab-myqr">
+    <div class="profile-card">
+      <div class="profile-avatar" id="myAvatar">?</div>
+      <div class="profile-name" id="myName">กำลังโหลด...</div>
+      <div class="profile-username" id="myUsername">@username</div>
+
+      <div class="username-edit">
+        <input class="username-input" id="usernameInput" placeholder="ตั้ง @username ของคุณ" maxlength="20">
+        <button class="save-btn" id="saveUsernameBtn">บันทึก</button>
+      </div>
+
+      <div class="qr-wrap">
+        <canvas id="qrCanvas" width="200" height="200"></canvas>
+      </div>
+
+      <div class="share-link" id="shareLink">suomsiang://user/...</div>
+      <button class="copy-btn" id="copyLinkBtn">📋 คัดลอกลิงก์เพื่อแชร์</button>
+    </div>
+
+    <div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:14px;">
+      <div style="font-size:13px;color:var(--muted);text-align:center;line-height:1.7;">
+        💡 แชร์ QR Code หรือลิงก์นี้ให้เพื่อน<br>
+        เพื่อนสแกนแล้วแชทหาคุณได้ทันที
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== ค้นหาด้วยอีเมล/Username ===== -->
+  <div class="section" id="tab-search">
+    <div id="searchMsg" class="msg-box"></div>
+    <div class="search-wrap">
+      <i class="ti ti-search search-icon"></i>
+      <input class="search-input" id="searchInput" placeholder="ค้นหาด้วยอีเมลหรือ @username...">
+    </div>
+    <button class="copy-btn" id="searchBtn" style="margin-bottom:16px;">🔍 ค้นหา</button>
+    <div id="searchResults"></div>
+  </div>
+
+  <!-- ===== สแกน QR ===== -->
+  <div class="section" id="tab-scan">
+    <div id="scanMsg" class="msg-box"></div>
+    <div class="scan-area" id="scanArea">
+      <div class="scan-icon">📷</div>
+      <div class="scan-text">กดเพื่อเปิดกล้องสแกน QR</div>
+      <div class="scan-sub">หรืออัปโหลดรูป QR Code</div>
+    </div>
+    <video id="scanVideo" autoplay playsinline></video>
+    <canvas id="scanCanvas"></canvas>
+    <input type="file" id="qrFileInput" accept="image/*" style="display:none">
+    <button class="copy-btn" id="uploadQrBtn" style="background:var(--bg3);border:1px solid var(--border);color:var(--text2);">
+      🖼️ อัปโหลดรูป QR Code แทน
+    </button>
+  </div>
+</div>
+
+
+
+
+<script type="module" src="../src/auth/friends.js"></script>
+</body>
+</html>

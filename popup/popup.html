@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SUOMSIANG CHAT APP</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    width: 300px;
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    background: #0f0f1a;
+    color: #fff;
+    overflow: hidden;
+  }
+  .popup-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 28px 20px 20px;
+    gap: 16px;
+  }
+  .logo-ring {
+    width: 72px; height: 72px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #6C63FF, #3DD6F5);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 32px;
+  }
+  .app-name {
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-align: center;
+    color: #fff;
+  }
+  .app-tagline {
+    font-size: 12px;
+    color: #888;
+    text-align: center;
+    margin-top: -10px;
+  }
+  .btn {
+    width: 100%;
+    padding: 12px;
+    border-radius: 10px;
+    border: none;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+  .btn:hover { opacity: 0.85; }
+  .btn-primary {
+    background: linear-gradient(135deg, #6C63FF, #3DD6F5);
+    color: #fff;
+  }
+  .btn-outline {
+    background: transparent;
+    border: 1px solid #333;
+    color: #aaa;
+  }
+  .divider {
+    width: 100%;
+    border: none;
+    border-top: 1px solid #222;
+  }
+  .status-row {
+    display: flex; align-items: center; gap: 8px;
+    width: 100%;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #3DD6F5; flex-shrink: 0; }
+  .status-text { font-size: 12px; color: #666; }
+</style>
+</head>
+<body>
+<div class="popup-wrap">
+  <div class="logo-ring">💬</div>
+  <div class="app-name">SUOMSIANG CHAT APP</div>
+  <div class="app-tagline">แชทครบฟีเจอร์ ส่งสติกเกอร์ รูป วิดีโอ ไฟล์</div>
+  <hr class="divider">
+  <button class="btn btn-primary" id="openApp">เปิดแอปแชท</button>
+  <button class="btn btn-outline" id="openFull">เปิดหน้าต่างเต็ม</button>
+  <hr class="divider">
+  <div class="status-row">
+    <div class="dot" id="statusDot"></div>
+    <span class="status-text" id="statusText">กำลังตรวจสอบสถานะ...</span>
+  </div>
+</div>
+<script src="popup.js"></script>
+</body>
+</html>

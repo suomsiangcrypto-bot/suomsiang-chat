@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SUOMSIANG MUSIC</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Kanit:wght@300;500;700&display=swap');
+
+:root {
+  --bg:     #080c14;
+  --bg2:    #0d1320;
+  --bg3:    #111a2e;
+  --border: rgba(61,214,245,0.12);
+  --accent: #3DD6F5;
+  --accent2: #6C63FF;
+  --gold:   #FFD166;
+  --danger: #EF476F;
+  --text:   #e8f4f8;
+  --text2:  #7a9ab0;
+  --muted:  #3a5068;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Kanit', sans-serif;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background-image:
+    radial-gradient(ellipse 60% 40% at 20% 10%, rgba(61,214,245,0.06) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 60% at 80% 90%, rgba(108,99,255,0.07) 0%, transparent 60%);
+}
+
+/* ── HEADER ── */
+.header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(13,19,32,0.9);
+  backdrop-filter: blur(8px);
+  flex-shrink: 0;
+}
+.header-logo { font-size: 20px; }
+.header-title {
+  font-family: 'Space Mono', monospace;
+  font-size: 13px;
+  color: var(--accent);
+  letter-spacing: 0.08em;
+  flex: 1;
+}
+.back-btn {
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--text2);
+  padding: 5px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  cursor: pointer;
+  font-family: 'Kanit', sans-serif;
+  transition: all 0.2s;
+}
+.back-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ── LAYOUT ── */
+.layout {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+  gap: 0;
+}
+
+/* ── PLAYLIST PANEL ── */
+.playlist-panel {
+  width: 280px;
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  background: var(--bg2);
+  flex-shrink: 0;
+}
+.panel-head {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.panel-head span { color: var(--accent2); }
+.playlist-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 6px 0;
+}
+.playlist-scroll::-webkit-scrollbar { width: 3px; }
+.playlist-scroll::-webkit-scrollbar-thumb { background: var(--muted); border-radius: 2px; }
+
+.track-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 14px;
+  cursor: pointer;
+  border-radius: 6px;
+  margin: 1px 6px;
+  transition: background 0.15s;
+  position: relative;
+}
+.track-item:hover { background: var(--bg3); }
+.track-item.active {
+  background: linear-gradient(135deg, rgba(61,214,245,0.12), rgba(108,99,255,0.08));
+  border-left: 2px solid var(--accent);
+  margin-left: 4px;
+  padding-left: 12px;
+}
+.track-num {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  color: var(--muted);
+  width: 18px;
+  text-align: right;
+  flex-shrink: 0;
+}
+.track-item.active .track-num { color: var(--accent); }
+.track-info { flex: 1; min-width: 0; }
+.track-name {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.track-item.active .track-name { color: var(--accent); }
+.track-type {
+  font-size: 10px;
+  color: var(--muted);
+  margin-top: 1px;
+}
+.track-dur {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+.add-track-btn {
+  margin: 10px;
+  padding: 10px;
+  border: 1.5px dashed var(--muted);
+  border-radius: 8px;
+  background: none;
+  color: var(--muted);
+  font-size: 13px;
+  cursor: pointer;
+  font-family: 'Kanit', sans-serif;
+  transition: all 0.2s;
+  text-align: center;
+}
+.add-track-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ── PLAYER PANEL ── */
+.player-panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 24px 32px;
+  gap: 20px;
+  overflow: hidden;
+  position: relative;
+}
+
+/* video area */
+.video-wrap {
+  width: 100%;
+  flex: 1;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #000;
+  border: 1px solid var(--border);
+  position: relative;
+  min-height: 0;
+  display: none; /* hidden when audio */
+}
+.video-wrap.show { display: block; }
+.video-wrap video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* album art (audio mode) */
+.album-art {
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--bg3), var(--bg2));
+  border: 2px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 64px;
+  flex-shrink: 0;
+  transition: transform 0.3s;
+  position: relative;
+  box-shadow: 0 0 40px rgba(61,214,245,0.1);
+}
+.album-art.spinning { animation: spin 8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.album-art::after {
+  content: '';
+  position: absolute;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 2px solid var(--border);
+}
+
+/* track info */
+.now-playing {
+  text-align: center;
+  max-width: 400px;
+  width: 100%;
+}
+.now-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 4px;
+}
+.now-sub {
+  font-size: 12px;
+  color: var(--text2);
+  font-family: 'Space Mono', monospace;
+}
+
+/* visualizer bars */
+.visualizer {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 40px;
+  width: 100%;
+  max-width: 400px;
+}
+.vis-bar {
+  flex: 1;
+  background: linear-gradient(to top, var(--accent), var(--accent2));
+  border-radius: 2px 2px 0 0;
+  min-height: 3px;
+  transition: height 0.08s ease;
+  opacity: 0.7;
+}
+
+/* progress */
+.progress-wrap {
+  width: 100%;
+  max-width: 440px;
+}
+.progress-times {
+  display: flex;
+  justify-content: space-between;
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+.progress-bar {
+  width: 100%;
+  height: 4px;
+  background: var(--bg3);
+  border-radius: 2px;
+  cursor: pointer;
+  position: relative;
+  overflow: visible;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent2), var(--accent));
+  border-radius: 2px;
+  width: 0%;
+  transition: width 0.2s;
+  position: relative;
+}
+.progress-fill::after {
+  content: '';
+  position: absolute;
+  right: -5px;
+  top: -4px;
+  width: 12px;
+  height: 12px;
+  background: var(--accent);
+  border-radius: 50%;
+  box-shadow: 0 0 8px var(--accent);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.progress-bar:hover .progress-fill::after { opacity: 1; }
+
+/* controls */
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.ctrl-btn {
+  background: none;
+  border: none;
+  color: var(--text2);
+  font-size: 18px;
+  cursor: pointer;
+  padding: 8px;
+  border-radius: 8px;
+  transition: all 0.15s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+}
+.ctrl-btn:hover { background: var(--bg3); color: var(--text); }
+.ctrl-btn.active { color: var(--accent); }
+
+.play-btn {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent2), var(--accent));
+  border: none;
+  color: #fff;
+  font-size: 20px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.15s, opacity 0.2s;
+  box-shadow: 0 0 20px rgba(61,214,245,0.3);
+}
+.play-btn:hover { transform: scale(1.05); }
+.play-btn:active { transform: scale(0.95); }
+
+/* volume */
+.volume-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 200px;
+  width: 100%;
+}
+.volume-row span { font-size: 14px; color: var(--muted); }
+input[type=range] {
+  flex: 1;
+  -webkit-appearance: none;
+  height: 3px;
+  background: var(--bg3);
+  border-radius: 2px;
+  outline: none;
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--accent);
+  cursor: pointer;
+}
+
+/* drop zone */
+.drop-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(61,214,245,0.08);
+  border: 3px dashed var(--accent);
+  z-index: 100;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  color: var(--accent);
+  font-weight: 700;
+  backdrop-filter: blur(4px);
+}
+.drop-overlay.show { display: flex; }
+
+/* empty state */
+.empty-player {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  gap: 12px;
+  color: var(--muted);
+}
+.empty-player .big { font-size: 48px; }
+.empty-player p { font-size: 14px; }
+
+/* ── Toast ── */
+.toast {
+  position: fixed;
+  bottom: 16px;
+  right: 16px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  z-index: 999;
+  display: none;
+}
+
+/* ── Waveform canvas (audio mode) ── */
+.waveform {
+  width: 100%;
+  max-width: 440px;
+  height: 60px;
+  border-radius: 8px;
+  opacity: 0.8;
+  display: none;
+}
+.waveform.show { display: block; }
+</style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <span class="header-logo">🎵</span>
+  <div class="header-title">SUOMSIANG MUSIC PLAYER</div>
+  <span style="font-size:11px;color:var(--muted);margin-right:4px;">MP3 · MP4 · WAV · OGG · FLAC · AAC</span>
+  <button class="back-btn" id="backBtn">💬 กลับแชท</button>
+</div>
+
+<!-- LAYOUT -->
+<div class="layout">
+
+  <!-- PLAYLIST -->
+  <div class="playlist-panel">
+    <div class="panel-head">
+      🎵 เพลย์ลิสต์
+      <span id="trackCount" style="margin-left:auto;font-size:11px;">0 เพลง</span>
+    </div>
+    <div class="playlist-scroll" id="playlistEl"></div>
+    <input type="file" id="fileInput" accept="audio/*,video/mp4,video/webm,.mp4,.mp3,.wav,.ogg,.flac,.aac,.m4a" multiple style="display:none">
+    <button class="add-track-btn" id="addBtn">➕ เพิ่มไฟล์เพลง / วิดีโอ</button>
+  </div>
+
+  <!-- PLAYER -->
+  <div class="player-panel" id="playerPanel">
+    <div class="empty-player" id="emptyState">
+      <div class="big">🎧</div>
+      <p>เพิ่มไฟล์เพลงหรือวิดีโอเพื่อเริ่มฟัง</p>
+      <p style="font-size:12px;">รองรับ MP3, MP4, WAV, OGG, FLAC, AAC</p>
+      <p style="font-size:11px;color:var(--muted);">ลากวางไฟล์ได้เลย 🎵</p>
+    </div>
+
+    <div id="activePlayer" style="display:none;flex-direction:column;align-items:center;gap:16px;width:100%;height:100%;">
+      <!-- VIDEO -->
+      <div class="video-wrap" id="videoWrap">
+        <video id="videoEl" controls preload="metadata"></video>
+      </div>
+
+      <!-- ALBUM ART (audio) -->
+      <div class="album-art" id="albumArt">🎵</div>
+
+      <!-- VISUALIZER -->
+      <div class="visualizer" id="visualizer">
+        <!-- bars generated by JS -->
+      </div>
+
+      <!-- TRACK INFO -->
+      <div class="now-playing">
+        <div class="now-title" id="nowTitle">—</div>
+        <div class="now-sub" id="nowSub">SUOMSIANG MUSIC</div>
+      </div>
+
+      <!-- PROGRESS -->
+      <div class="progress-wrap">
+        <div class="progress-times">
+          <span id="curTime">0:00</span>
+          <span id="durTime">0:00</span>
+        </div>
+        <div class="progress-bar" id="progressBar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+
+      <!-- CONTROLS -->
+      <div class="controls">
+        <button class="ctrl-btn" id="shuffleBtn" title="สุ่ม"><i class="ti ti-arrows-shuffle"></i></button>
+        <button class="ctrl-btn" id="prevBtn" title="ก่อนหน้า"><i class="ti ti-player-skip-back"></i></button>
+        <button class="play-btn" id="playBtn"><i class="ti ti-player-play-filled" id="playIcon"></i></button>
+        <button class="ctrl-btn" id="nextBtn" title="ถัดไป"><i class="ti ti-player-skip-forward"></i></button>
+        <button class="ctrl-btn" id="loopBtn" title="วนซ้ำ"><i class="ti ti-repeat"></i></button>
+      </div>
+
+      <!-- VOLUME -->
+      <div class="volume-row">
+        <span id="volIcon">🔊</span>
+        <input type="range" id="volSlider" min="0" max="1" step="0.02" value="0.8">
+        <span style="font-size:11px;color:var(--muted);font-family:'Space Mono',monospace;" id="volPct">80%</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DROP OVERLAY -->
+<div class="drop-overlay" id="dropOverlay">🎵 วางไฟล์เพลงที่นี่</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script src="music-player.js"></script>
+</body>
+</html>

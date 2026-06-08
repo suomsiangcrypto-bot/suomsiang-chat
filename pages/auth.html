@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SUOMSIANG CHAT APP — เข้าสู่ระบบ</title>
+<style>
+:root {
+  --bg: #0f0f1a;
+  --bg2: #161625;
+  --bg3: #1e1e30;
+  --accent: #6C63FF;
+  --accent2: #3DD6F5;
+  --text: #fff;
+  --muted: #888;
+  --border: #2a2a3d;
+  --danger: #E24B4A;
+  --success: #3DD6F5;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Segoe UI', Tahoma, sans-serif;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.container {
+  width: 100%;
+  max-width: 380px;
+}
+.logo-section {
+  text-align: center;
+  margin-bottom: 32px;
+}
+.logo-circle {
+  width: 80px; height: 80px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 36px;
+  margin: 0 auto 16px;
+  box-shadow: 0 0 40px rgba(108,99,255,0.3);
+}
+.app-title {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.app-sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+.card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 28px;
+}
+.tabs {
+  display: flex;
+  background: var(--bg3);
+  border-radius: 10px;
+  padding: 4px;
+  margin-bottom: 24px;
+  gap: 4px;
+}
+.tab {
+  flex: 1;
+  padding: 8px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.tab.active {
+  background: var(--accent);
+  color: #fff;
+}
+.form-group { margin-bottom: 16px; }
+label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; font-weight: 500; }
+input[type="email"],
+input[type="password"],
+input[type="text"] {
+  width: 100%;
+  padding: 12px 14px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+input:focus { border-color: var(--accent); }
+input::placeholder { color: #444; }
+.btn-submit {
+  width: 100%;
+  padding: 13px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  border: none;
+  border-radius: 10px;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  margin-top: 8px;
+  transition: opacity 0.2s, transform 0.1s;
+}
+.btn-submit:hover { opacity: 0.9; }
+.btn-submit:active { transform: scale(0.98); }
+.btn-submit:disabled { opacity: 0.5; cursor: not-allowed; }
+.msg { padding: 10px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 12px; display: none; }
+.msg.error { background: rgba(226,75,74,0.15); border: 1px solid rgba(226,75,74,0.3); color: #ff7875; display: block; }
+.msg.success { background: rgba(61,214,245,0.1); border: 1px solid rgba(61,214,245,0.3); color: var(--accent2); display: block; }
+.divider-text {
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+  margin: 16px 0;
+  position: relative;
+}
+.divider-text::before, .divider-text::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 38%;
+  height: 1px;
+  background: var(--border);
+}
+.divider-text::before { left: 0; }
+.divider-text::after { right: 0; }
+.terms {
+  font-size: 11px;
+  color: var(--muted);
+  text-align: center;
+  margin-top: 16px;
+  line-height: 1.6;
+}
+.terms a { color: var(--accent2); text-decoration: none; }
+.spinner {
+  display: inline-block;
+  width: 14px; height: 14px;
+  border: 2px solid rgba(255,255,255,0.3);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  vertical-align: middle;
+  margin-right: 6px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="logo-section">
+    <div class="logo-circle">💬</div>
+    <div class="app-title">SUOMSIANG CHAT APP</div>
+    <div class="app-sub">แชทครบฟีเจอร์ สติกเกอร์ รูป วิดีโอ ไฟล์</div>
+  </div>
+
+  <div class="card">
+    <div class="tabs">
+      <button class="tab active" id="loginTab">เข้าสู่ระบบ</button>
+      <button class="tab" id="registerTab">สมัครสมาชิก</button>
+    </div>
+
+    <div id="msgBox" class="msg"></div>
+
+    <!-- Login Form -->
+    <div id="loginForm">
+      <div class="form-group">
+        <label>อีเมล</label>
+        <input type="email" id="loginEmail" placeholder="example@email.com">
+      </div>
+      <div class="form-group">
+        <label>รหัสผ่าน</label>
+        <input type="password" id="loginPassword" placeholder="รหัสผ่านอย่างน้อย 6 ตัวอักษร">
+      </div>
+      <button class="btn-submit" id="loginBtn">เข้าสู่ระบบ</button>
+      <div style="text-align:center;margin-top:12px;">
+        <button id="forgotBtn" style="background:none;border:none;color:#888;font-size:12px;cursor:pointer;text-decoration:underline;">ลืมรหัสผ่าน?</button>
+      </div>
+    </div>
+
+    <!-- Forgot Password Form -->
+    <div id="forgotForm" style="display:none">
+      <div style="text-align:center;margin-bottom:16px;">
+        <div style="font-size:32px;">🔑</div>
+        <div style="font-size:14px;font-weight:600;margin-top:8px;">รีเซ็ตรหัสผ่าน</div>
+        <div style="font-size:12px;color:#888;margin-top:4px;">ระบบจะส่งลิงก์รีเซ็ตไปที่อีเมลของคุณ</div>
+      </div>
+      <div class="form-group">
+        <label>อีเมล</label>
+        <input type="email" id="forgotEmail" placeholder="example@email.com">
+      </div>
+      <button class="btn-submit" id="forgotSubmitBtn">ส่งลิงก์รีเซ็ตรหัสผ่าน</button>
+      <div style="text-align:center;margin-top:12px;">
+        <button id="backToLoginBtn" style="background:none;border:none;color:#888;font-size:12px;cursor:pointer;text-decoration:underline;">← กลับหน้าเข้าสู่ระบบ</button>
+      </div>
+    </div>
+
+    <!-- Register Form -->
+    <div id="registerForm" style="display:none">
+      <div class="form-group">
+        <label>ชื่อแสดง</label>
+        <input type="text" id="regName" placeholder="ชื่อของคุณ">
+      </div>
+      <div class="form-group">
+        <label>อีเมล</label>
+        <input type="email" id="regEmail" placeholder="example@email.com">
+      </div>
+      <div class="form-group">
+        <label>รหัสผ่าน</label>
+        <input type="password" id="regPassword" placeholder="รหัสผ่านอย่างน้อย 6 ตัวอักษร">
+      </div>
+      <div class="form-group">
+        <label>ยืนยันรหัสผ่าน</label>
+        <input type="password" id="regConfirm" placeholder="พิมพ์รหัสผ่านอีกครั้ง">
+      </div>
+      <button class="btn-submit" id="registerBtn">สร้างบัญชี</button>
+      <p class="terms">โดยการสมัคร คุณยอมรับ <a href="#">นโยบายความเป็นส่วนตัว</a> และ <a href="#">เงื่อนไขการใช้งาน</a></p>
+    </div>
+  </div>
+</div>
+
+
+
+
+<script type="module" src="../src/auth/auth.js"></script>
+</body>
+</html>

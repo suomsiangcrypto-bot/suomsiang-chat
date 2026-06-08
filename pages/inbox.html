@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SUOMSIANG — Inbox</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+<style>
+:root {
+  --bg:#0f0f1a; --bg2:#161625; --bg3:#1e1e30; --bg4:#252540;
+  --accent:#6C63FF; --accent2:#3DD6F5; --text:#f0f0ff;
+  --text2:#aaa; --muted:#555; --border:#2a2a3d;
+  --danger:#E24B4A; --success:#4CAF50;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:var(--bg); color:var(--text); font-family:'Segoe UI',Tahoma,sans-serif; height:100vh; display:flex; flex-direction:column; }
+
+/* TOP BAR */
+.top-bar {
+  background:var(--bg2); border-bottom:1px solid var(--border);
+  padding:12px 16px; display:flex; align-items:center; gap:12px;
+  flex-shrink:0;
+}
+.top-bar h1 { font-size:16px; font-weight:700; flex:1; }
+.back-btn { background:linear-gradient(135deg,var(--accent),var(--accent2)); border:none; border-radius:8px; color:#fff; padding:7px 16px; cursor:pointer; font-size:13px; font-weight:600; }
+.refresh-btn { background:var(--bg3); border:1px solid var(--border); border-radius:8px; color:var(--text2); padding:7px 14px; cursor:pointer; font-size:13px; }
+
+/* STATS BAR */
+.stats-bar {
+  background:var(--bg2); border-bottom:1px solid var(--border);
+  padding:10px 16px; display:flex; gap:16px; flex-shrink:0;
+}
+.stat-chip {
+  display:flex; align-items:center; gap:6px;
+  font-size:12px; color:var(--text2);
+}
+.stat-chip .num { font-size:16px; font-weight:700; color:var(--accent2); }
+.stat-chip.unread .num { color:var(--danger); }
+
+/* SEARCH & FILTER */
+.toolbar {
+  padding:10px 16px; display:flex; gap:8px; flex-shrink:0;
+  background:var(--bg2); border-bottom:1px solid var(--border);
+}
+.search-box {
+  flex:1; background:var(--bg3); border:1px solid var(--border);
+  border-radius:20px; color:var(--text); font-size:13px;
+  padding:8px 14px; outline:none;
+}
+.search-box:focus { border-color:var(--accent); }
+.filter-btn {
+  padding:7px 14px; border-radius:20px; border:1px solid var(--border);
+  background:transparent; color:var(--text2); font-size:12px; cursor:pointer;
+  transition:all 0.15s; white-space:nowrap;
+}
+.filter-btn.active { background:var(--accent); color:#fff; border-color:var(--accent); }
+
+/* INBOX LIST */
+.inbox-list { flex:1; overflow-y:auto; }
+.inbox-list::-webkit-scrollbar { width:4px; }
+.inbox-list::-webkit-scrollbar-thumb { background:var(--bg4); border-radius:2px; }
+
+.inbox-item {
+  display:flex; align-items:flex-start; gap:12px;
+  padding:14px 16px; border-bottom:1px solid var(--border);
+  cursor:pointer; transition:background 0.15s; position:relative;
+}
+.inbox-item:hover { background:var(--bg3); }
+.inbox-item.unread { background:rgba(108,99,255,0.05); border-left:3px solid var(--accent); }
+.inbox-item.unread .inbox-name { color:#fff; font-weight:700; }
+
+.inbox-avatar {
+  width:44px; height:44px; border-radius:50%; flex-shrink:0;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  display:flex; align-items:center; justify-content:center;
+  font-weight:700; font-size:17px; overflow:hidden; position:relative;
+}
+.inbox-avatar img { width:100%; height:100%; object-fit:cover; border-radius:50%; }
+.online-indicator {
+  position:absolute; bottom:1px; right:1px;
+  width:11px; height:11px; border-radius:50%;
+  border:2px solid var(--bg2);
+}
+.online-indicator.online { background:var(--success); }
+.online-indicator.offline { background:var(--muted); }
+
+.inbox-body { flex:1; min-width:0; }
+.inbox-top { display:flex; align-items:center; gap:8px; margin-bottom:3px; }
+.inbox-name { font-size:14px; font-weight:600; color:var(--text2); flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.inbox-time { font-size:11px; color:var(--muted); flex-shrink:0; }
+.inbox-preview { font-size:13px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.inbox-email { font-size:11px; color:var(--muted); margin-top:2px; }
+
+.unread-badge {
+  background:var(--danger); color:#fff; font-size:10px; font-weight:700;
+  min-width:20px; height:20px; border-radius:10px;
+  display:flex; align-items:center; justify-content:center;
+  padding:0 5px; flex-shrink:0;
+}
+
+.inbox-actions { display:flex; gap:4px; align-items:center; }
+.action-mini-btn {
+  background:none; border:none; color:var(--muted); cursor:pointer;
+  font-size:16px; padding:4px; border-radius:6px; transition:all 0.15s;
+}
+.action-mini-btn:hover { background:var(--bg4); color:var(--text); }
+
+/* REPLY PANEL */
+.reply-panel {
+  display:none; flex-direction:column;
+  background:var(--bg2); border-top:2px solid var(--accent);
+  flex-shrink:0; max-height:55vh;
+}
+.reply-panel.show { display:flex; }
+.reply-header {
+  padding:10px 16px; border-bottom:1px solid var(--border);
+  display:flex; align-items:center; gap:10px;
+}
+.reply-to-name { font-size:14px; font-weight:600; flex:1; }
+.close-reply { background:none; border:none; color:var(--muted); font-size:20px; cursor:pointer; }
+
+.reply-messages {
+  flex:1; overflow-y:auto; padding:12px 16px;
+  display:flex; flex-direction:column; gap:8px;
+  min-height:120px; max-height:280px;
+}
+.reply-msg { display:flex; gap:8px; align-items:flex-end; }
+.reply-msg.me { flex-direction:row-reverse; }
+.reply-msg .bubble {
+  max-width:70%; padding:8px 12px; border-radius:12px;
+  font-size:13px; line-height:1.5;
+}
+.reply-msg:not(.me) .bubble { background:var(--bg3); border-bottom-left-radius:3px; }
+.reply-msg.me .bubble { background:var(--accent); color:#fff; border-bottom-right-radius:3px; }
+.bubble-name { font-size:11px; color:var(--accent2); margin-bottom:2px; font-weight:600; }
+.bubble-time { font-size:10px; opacity:0.5; margin-top:3px; text-align:right; }
+.mini-avatar { width:26px; height:26px; border-radius:50%; background:var(--bg4); display:flex; align-items:center; justify-content:center; font-size:11px; flex-shrink:0; overflow:hidden; }
+.mini-avatar img { width:100%; height:100%; object-fit:cover; border-radius:50%; }
+
+.reply-input-row {
+  padding:10px 12px; display:flex; gap:8px; align-items:flex-end;
+  border-top:1px solid var(--border);
+}
+.reply-textarea {
+  flex:1; background:var(--bg3); border:1px solid var(--border);
+  border-radius:20px; color:var(--text); font-size:13px;
+  padding:9px 14px; outline:none; resize:none; font-family:inherit;
+  min-height:40px; max-height:100px; line-height:1.4;
+}
+.reply-textarea:focus { border-color:var(--accent); }
+.send-reply-btn {
+  width:40px; height:40px; border-radius:50%;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  border:none; color:#fff; font-size:18px; cursor:pointer;
+  display:flex; align-items:center; justify-content:center; flex-shrink:0;
+}
+
+/* EMPTY STATE */
+.empty-state {
+  flex:1; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; gap:12px; color:var(--muted);
+  padding:40px;
+}
+.empty-icon { font-size:56px; }
+.empty-title { font-size:16px; font-weight:600; color:var(--text2); }
+
+/* LOADING */
+.loading-state { text-align:center; padding:40px; color:var(--muted); font-size:13px; }
+.spinner { display:inline-block; width:20px; height:20px; border:2px solid var(--border); border-top-color:var(--accent); border-radius:50%; animation:spin 0.7s linear infinite; margin-bottom:8px; }
+@keyframes spin { to { transform:rotate(360deg); } }
+
+/* Toast */
+.inbox-toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:#333; color:#fff; padding:10px 24px; border-radius:20px; font-size:13px; z-index:999; display:none; }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <span style="font-size:22px;">📬</span>
+  <h1>Inbox — ข้อความจากสมาชิก</h1>
+  <button class="refresh-btn" id="refreshBtn">🔄 รีเฟรช</button>
+  <button class="back-btn" id="backBtn">💬 กลับแอป</button>
+</div>
+
+<div class="stats-bar">
+  <div class="stat-chip unread">
+    <span class="num" id="statUnread">-</span>
+    <span>ยังไม่ได้อ่าน</span>
+  </div>
+  <div class="stat-chip">
+    <span class="num" id="statTotal">-</span>
+    <span>สมาชิกทั้งหมด</span>
+  </div>
+  <div class="stat-chip">
+    <span class="num" id="statOnline" style="color:#4CAF50;">-</span>
+    <span>ออนไลน์ตอนนี้</span>
+  </div>
+  <div class="stat-chip">
+    <span class="num" id="statMsg">-</span>
+    <span>ข้อความวันนี้</span>
+  </div>
+</div>
+
+<div class="toolbar">
+  <input class="search-box" id="searchBox" placeholder="🔍 ค้นหาสมาชิก...">
+  <button class="filter-btn active" data-filter="all">ทั้งหมด</button>
+  <button class="filter-btn" data-filter="unread">ยังไม่อ่าน</button>
+  <button class="filter-btn" data-filter="online">ออนไลน์</button>
+</div>
+
+<div class="inbox-list" id="inboxList">
+  <div class="loading-state">
+    <div class="spinner"></div>
+    <div>กำลังโหลด...</div>
+  </div>
+</div>
+
+<!-- REPLY PANEL -->
+<div class="reply-panel" id="replyPanel">
+  <div class="reply-header">
+    <div class="mini-avatar" id="replyAvatar">?</div>
+    <div class="reply-to-name" id="replyToName">-</div>
+    <span id="replyOnlineStatus" style="font-size:12px;"></span>
+    <button class="close-reply" id="closeReplyBtn">✕</button>
+  </div>
+  <div class="reply-messages" id="replyMessages"></div>
+  <div class="reply-input-row">
+    <textarea class="reply-textarea" id="replyInput" placeholder="พิมพ์ข้อความตอบกลับ..." rows="1"></textarea>
+    <button class="send-reply-btn" id="sendReplyBtn">➤</button>
+  </div>
+</div>
+
+<div class="inbox-toast" id="inboxToast"></div>
+
+
+
+
+<script type="module" src="../src/chat/inbox.js"></script>
+</body>
+</html>
